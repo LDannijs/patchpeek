@@ -19,7 +19,12 @@ app.use(compression());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.resolve("./patchpeek/public")));
 
-let config = { repos: [], daysWindow: 31, githubToken: "" };
+let config = {
+  repos: [],
+  daysWindow: 31,
+  githubToken: "",
+  releaseTagPrefixes: {},
+};
 
 const markdownRenderer = new MarkdownIt({
   html: true,
@@ -69,6 +74,13 @@ async function loadConfig() {
   await fs.mkdir(path.dirname(configPath), { recursive: true });
   try {
     config = JSON.parse(await fs.readFile(configPath, "utf-8"));
+    if (
+      !config.releaseTagPrefixes ||
+      typeof config.releaseTagPrefixes !== "object" ||
+      Array.isArray(config.releaseTagPrefixes)
+    ) {
+      config.releaseTagPrefixes = {};
+    }
   } catch (err) {
     if (err.code === "ENOENT") {
       await fs.writeFile(configPath, JSON.stringify(config, null, 2) + "\n");
@@ -177,6 +189,11 @@ async function fetchReleasePage(repo, page) {
 async function fetchReleases(repo, daysWindow = config.daysWindow) {
   const allReleases = [];
   const cutoff = cutoffDate(daysWindow);
+  const configuredTagPrefix = config.releaseTagPrefixes[repo];
+  const tagPrefix =
+    typeof configuredTagPrefix === "string"
+      ? configuredTagPrefix.trim().toLowerCase()
+      : "";
 
   for (let page = 1; ; page++) {
     const releases = await fetchReleasePage(repo, page);
@@ -187,6 +204,13 @@ async function fetchReleases(repo, daysWindow = config.daysWindow) {
       if (release.draft || release.prerelease) continue;
 
       if (new Date(release.published_at) < cutoff) return allReleases;
+
+      if (
+        tagPrefix &&
+        !release.tag_name.toLowerCase().startsWith(tagPrefix)
+      ) {
+        continue;
+      }
 
       const bodyMarkdown = shortenGithubReferences(release.body || "", repo);
       const bodyHtml = markdownRenderer.render(bodyMarkdown);
@@ -272,6 +296,7 @@ function renderIndex(res, errors = null) {
   return res.render("index", {
     allReleases,
     daysWindow: config.daysWindow,
+    releaseTagPrefixes: config.releaseTagPrefixes,
     repoList: [...config.repos].sort(compareRepoSlugs),
     errorMessage: Array.isArray(errors) ? errors : errors ? [errors] : null,
     rateLimited,
@@ -390,6 +415,7 @@ app.post("/remove-repo", async (req, res) => {
 
   const repo = repoSlug.trim();
   config.repos = config.repos.filter((r) => r !== repo);
+  delete config.releaseTagPrefixes[repo];
   cachedDataMap.delete(repo);
 
   await fs.writeFile(configPath, JSON.stringify(config, null, 2) + "\n");
@@ -406,6 +432,45 @@ app.post("/update-days", async (req, res) => {
   config.daysWindow = days;
   await fs.writeFile(configPath, JSON.stringify(config, null, 2) + "\n");
   await refreshReleases();
+  res.redirect("/");
+});
+
+app.post("/update-release-tag-prefix", async (req, res) => {
+  const repo = req.body.repoSlug;
+  const tagPrefix = req.body.tagPrefix;
+  if (
+    typeof repo !== "string" ||
+    !config.repos.includes(repo) ||
+    typeof tagPrefix !== "string"
+  ) {
+    return renderIndex(res, ["Invalid release tag filter"]);
+  }
+
+  const previousPrefix = config.releaseTagPrefixes[repo];
+  const normalizedPrefix = tagPrefix.trim();
+
+  if (normalizedPrefix) {
+    config.releaseTagPrefixes[repo] = normalizedPrefix;
+  } else {
+    delete config.releaseTagPrefixes[repo];
+  }
+
+  try {
+    await fs.writeFile(configPath, JSON.stringify(config, null, 2) + "\n");
+  } catch (err) {
+    if (previousPrefix === undefined) {
+      delete config.releaseTagPrefixes[repo];
+    } else {
+      config.releaseTagPrefixes[repo] = previousPrefix;
+    }
+    return renderIndex(res, [
+      `Failed to save release tag filter: ${err.message}`,
+    ]);
+  }
+
+  const refreshErrors = await refreshReleases([repo]);
+  if (refreshErrors.length) return renderIndex(res, refreshErrors);
+
   res.redirect("/");
 });
 

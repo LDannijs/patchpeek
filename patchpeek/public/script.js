@@ -107,3 +107,29 @@ repoSearchResults.addEventListener("click", (event) => {
   repoInput.value = result.dataset.repo;
   repoInput.form.requestSubmit();
 });
+
+const repoFilterToggles = document.querySelectorAll(".repoFilterToggle");
+
+repoFilterToggles.forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    const panel = document.getElementById(toggle.getAttribute("aria-controls"));
+    const shouldOpen = toggle.getAttribute("aria-expanded") !== "true";
+
+    repoFilterToggles.forEach((otherToggle) => {
+      const otherPanel = document.getElementById(
+        otherToggle.getAttribute("aria-controls"),
+      );
+      otherPanel.classList.remove("isOpen");
+      otherPanel.inert = true;
+      otherPanel.setAttribute("aria-hidden", "true");
+      otherToggle.setAttribute("aria-expanded", "false");
+    });
+
+    if (shouldOpen) {
+      panel.inert = false;
+      panel.setAttribute("aria-hidden", "false");
+      panel.classList.add("isOpen");
+      toggle.setAttribute("aria-expanded", "true");
+    }
+  });
+});

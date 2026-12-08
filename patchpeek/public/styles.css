@@ -565,6 +565,17 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
+.repoRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.repoRemoveForm {
+  flex: 1;
+  min-width: 0;
+}
+
 .repos {
   display: flex;
   align-items: center;
@@ -572,6 +583,96 @@ input::-webkit-inner-spin-button {
   font-size: large;
   color: #ffffff;
   height: 25px;
+  min-width: 0;
+}
+
+.repoFilterToggle {
+  display: flex;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #2a2a2a;
+  color: #bdbdbd;
+  cursor: pointer;
+}
+
+.repoFilterToggle:hover,
+.repoFilterToggle:focus-visible,
+.repoFilterToggle[aria-expanded="true"] {
+  background: #505050;
+  color: #ffffff;
+}
+
+.repoFilterToggle svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.repoFilterToggle.hasFilter {
+  color: #bdd9fd;
+  border-color: #bdd9fd;
+}
+
+.repoFilterPanel {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin: 0 0 0 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 180ms ease,
+    opacity 140ms ease,
+    visibility 0s linear 180ms;
+}
+
+.repoFilterPanel.isOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.repoFilterPanelInner {
+  min-height: 0;
+  overflow: hidden;
+  transform: scaleY(0);
+  transform-origin: top left;
+  transition: transform 180ms ease;
+}
+
+.repoFilterPanel.isOpen .repoFilterPanelInner {
+  transform: scaleY(1);
+}
+
+.repoFilterPanel form {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0 4px 10px;
+  border-left: 2px solid #555;
+}
+
+.repoFilterPanel input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 30px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repoFilterPanel {
+    transition: none;
+  }
+
+  .repoFilterPanelInner {
+    transition: none;
+  }
 }
 
 .repocheck {
@@ -583,6 +684,8 @@ input::-webkit-inner-spin-button {
 }
 
 .repotext {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   padding-left: 5px;
   overflow: hidden;

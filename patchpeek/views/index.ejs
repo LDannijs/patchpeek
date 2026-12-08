@@ -135,20 +135,50 @@
         <hr>
         <ul class="reposlist">
           <% if (repoList.length) { %>
-            <% repoList.forEach(repo => { %>
+            <% repoList.forEach((repo, index) => { %>
               <li>
-                <form method="POST" action="/remove-repo">
-                  <code class="repos">
-                    <input
-                      type="checkbox"
-                      class="repocheck"
-                      checked
-                      onclick="if(confirm('Are you sure you want to remove this repository?')) this.form.submit(); else this.checked = true;"
-                    />
-                    <p class="repotext"><%= repo %></p>
-                  </code>
-                  <input type="hidden" name="repoSlug" value="<%= repo %>" />
-                </form>
+                <div class="repoRow">
+                  <form method="POST" action="/remove-repo" class="repoRemoveForm">
+                    <code class="repos">
+                      <input
+                        type="checkbox"
+                        class="repocheck"
+                        checked
+                        onclick="if(confirm('Are you sure you want to remove this repository?')) this.form.submit(); else this.checked = true;"
+                      />
+                      <p class="repotext"><%= repo %></p>
+                    </code>
+                    <input type="hidden" name="repoSlug" value="<%= repo %>" />
+                  </form>
+                  <button
+                    type="button"
+                    class="repoFilterToggle <%= releaseTagPrefixes[repo] ? 'hasFilter' : '' %>"
+                    aria-label="Toggle release tag filter for <%= repo %>"
+                    aria-expanded="false"
+                    aria-controls="repoFilterPanel-<%= index %>"
+                    title="Filter release tags"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M3 4h18l-7 8v6l-4 2v-8L3 4z" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="repoFilterPanel" id="repoFilterPanel-<%= index %>" inert aria-hidden="true">
+                  <div class="repoFilterPanelInner">
+                    <form method="POST" action="/update-release-tag-prefix" autocomplete="off">
+                      <label for="tagPrefix-<%= repo %>">Only show tags with:</label>
+                      <input type="hidden" name="repoSlug" value="<%= repo %>" />
+                      <input
+                        id="tagPrefix-<%= repo %>"
+                        name="tagPrefix"
+                        type="text"
+                        value="<%= releaseTagPrefixes[repo] || '' %>"
+                        placeholder="(e.g. v)"
+                        aria-label="Only show release tags starting with this prefix"
+                      />
+                    </form>
+                  </div>
+                </div>
               </li>
             <% }) %>
           <% } else { %>

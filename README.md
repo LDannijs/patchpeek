@@ -17,6 +17,7 @@ PatchPeek fetches the changelogs of releases on GitHub, while checking for any p
 - Add repos by GitHub URL or only the author/repo slug
 - Search GitHub repositories live while entering a repository name
 - Change the amount of days to look back for releases
+- Filter a repository's releases by tag prefix
 
 ## Important info
 
