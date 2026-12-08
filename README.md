@@ -60,7 +60,7 @@ Github token creation can be found here: https://github.com/settings/personal-ac
 ## Locally running / Development
 
 > [!NOTE]
-> This project requires at least `Node 18`
+> This project requires at least `Node 20.13`
 
 - Clone the repo
 - In the terminal, run:
