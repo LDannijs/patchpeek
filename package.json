@@ -17,10 +17,11 @@
     "compression": "^1.8.1",
     "ejs": "^6.0.1",
     "express": "^5.2.1",
-    "markdown-it": "^14.3.0",
+    "markdown-it": "^14.3.3",
     "markdown-it-emoji": "^3.0.0",
     "markdown-it-github-alerts": "^1.0.1",
-    "p-limit": "^7.3.0"
+    "p-limit": "^7.3.0",
+    "xss": "^1.0.17"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",

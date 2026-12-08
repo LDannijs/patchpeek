@@ -6,6 +6,7 @@ import pLimit from "p-limit";
 import MarkdownIt from "markdown-it";
 import { full as emoji } from "markdown-it-emoji";
 import markdownItGitHubAlerts from "markdown-it-github-alerts";
+import xss from "xss";
 
 const app = express();
 const port = 3000;
@@ -26,6 +27,29 @@ const markdownRenderer = new MarkdownIt({
 });
 markdownRenderer.use(emoji);
 markdownRenderer.use(markdownItGitHubAlerts);
+
+function sanitizeRawHtml(tokens, index) {
+  return xss(tokens[index].content, {
+    whiteList: {
+      br: [],
+      details: ["open"],
+      img: ["src", "alt", "title", "width", "height"],
+      p: [],
+      summary: [],
+    },
+    stripIgnoreTag: true,
+    stripIgnoreTagBody: ["script", "style"],
+    onTagAttr(tag, name, value) {
+      if (tag === "img" && name === "src") {
+        const safeValue = xss.safeAttrValue(tag, name, value);
+        if (!/^https:\/\//i.test(safeValue)) return "";
+      }
+    },
+  });
+}
+
+markdownRenderer.renderer.rules.html_block = sanitizeRawHtml;
+markdownRenderer.renderer.rules.html_inline = sanitizeRawHtml;
 
 let cachedDataMap = new Map();
 let lastUpdateTime = null;
@@ -320,7 +344,12 @@ app.post("/refresh", async (req, res) => {
 app.get("/debug", (req, res) => res.json([...cachedDataMap.values()]));
 
 app.post("/add-repo", async (req, res) => {
-  const repo = normalizeRepoSlug(req.body.repoSlug.toLowerCase());
+  const repoSlug = req.body.repoSlug;
+  if (typeof repoSlug !== "string" || !repoSlug.trim()) {
+    return renderIndex(res, ["Invalid repository slug"]);
+  }
+
+  const repo = normalizeRepoSlug(repoSlug.trim().toLowerCase());
 
   if (!repo) return renderIndex(res, ["Invalid repository slug"]);
   if (config.repos.includes(repo)) {
@@ -354,7 +383,12 @@ app.post("/add-repo", async (req, res) => {
 });
 
 app.post("/remove-repo", async (req, res) => {
-  const repo = req.body.repoSlug.trim();
+  const repoSlug = req.body.repoSlug;
+  if (typeof repoSlug !== "string" || !repoSlug.trim()) {
+    return renderIndex(res, ["Invalid repository slug"]);
+  }
+
+  const repo = repoSlug.trim();
   config.repos = config.repos.filter((r) => r !== repo);
   cachedDataMap.delete(repo);
 
