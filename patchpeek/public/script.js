@@ -105,5 +105,5 @@ repoSearchResults.addEventListener("click", (event) => {
   if (!result) return;
 
   repoInput.value = result.dataset.repo;
-  repoInput.form.submit();
+  repoInput.form.requestSubmit();
 });
