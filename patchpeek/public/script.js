@@ -19,7 +19,7 @@ function renderLastUpdated() {
   document.getElementById("timeFormatToggle").textContent = use12h
     ? "12h"
     : "24h";
-  dateFormatToggle.textContent = useDayFirst ? "D/M/YYYY" : "M/D/YYYY";
+  dateFormatToggle.textContent = useDayFirst ? "DD/MM/YYYY" : "MM/DD/YYYY";
 
   document.querySelectorAll(".releaseDate").forEach((date) => {
     date.textContent = new Date(date.dateTime).toLocaleDateString(locale);
@@ -28,10 +28,7 @@ function renderLastUpdated() {
 
 document.getElementById("timeFormatToggle").addEventListener("click", () => {
   const use12h = localStorage.getItem("timeFormat") === "12";
-  localStorage.setItem(
-    "timeFormat",
-    use12h ? "24" : "12",
-  );
+  localStorage.setItem("timeFormat", use12h ? "24" : "12");
   renderLastUpdated();
 });
 
