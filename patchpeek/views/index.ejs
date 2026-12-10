@@ -164,20 +164,18 @@
                   </button>
                 </div>
                 <div class="repoFilterPanel" id="repoFilterPanel-<%= index %>" inert aria-hidden="true">
-                  <div class="repoFilterPanelInner">
-                    <form method="POST" action="/update-release-tag-prefix" autocomplete="off">
-                      <label for="tagPrefix-<%= repo %>">Only show tags with:</label>
-                      <input type="hidden" name="repoSlug" value="<%= repo %>" />
-                      <input
-                        id="tagPrefix-<%= repo %>"
-                        name="tagPrefix"
-                        type="text"
-                        value="<%= releaseTagPrefixes[repo] || '' %>"
-                        placeholder="(e.g. v)"
-                        aria-label="Only show release tags starting with this prefix"
-                      />
-                    </form>
-                  </div>
+                  <form method="POST" action="/update-release-tag-prefix" autocomplete="off">
+                    <label for="tagPrefix-<%= repo %>">Only show tags with:</label>
+                    <input type="hidden" name="repoSlug" value="<%= repo %>" />
+                    <input
+                      id="tagPrefix-<%= repo %>"
+                      name="tagPrefix"
+                      type="text"
+                      value="<%= releaseTagPrefixes[repo] || '' %>"
+                      placeholder="(e.g. v)"
+                      aria-label="Only show release tags starting with this prefix"
+                    />
+                  </form>
                 </div>
               </li>
             <% }) %>
